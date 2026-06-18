@@ -4,7 +4,7 @@ import type { UploadProps } from 'antd';
 import { Button, Upload } from 'antd';
 
 const props: UploadProps = {
-  action: '//jsonplaceholder.typicode.com/posts/',
+  action: 'https://jsonplaceholder.typicode.com/posts/',
   listType: 'picture',
   previewFile(file) {
     console.log('Your upload file:', file);

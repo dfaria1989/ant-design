@@ -29,7 +29,7 @@ const App: React.FC = () => {
       uid: '-2',
       name: 'pdf.pdf',
       status: 'done',
-      url: 'http://cdn07.foxitsoftware.cn/pub/foxit/cpdf/FoxitCompanyProfile.pdf',
+      url: 'https://cdn07.foxitsoftware.cn/pub/foxit/cpdf/FoxitCompanyProfile.pdf',
     },
     {
       uid: '-3',
