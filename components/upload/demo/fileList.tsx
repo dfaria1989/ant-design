@@ -9,7 +9,7 @@ const App: React.FC = () => {
       uid: '-1',
       name: 'xxx.png',
       status: 'done',
-      url: 'http://www.baidu.com/xxx.png',
+      url: 'https://www.baidu.com/xxx.png',
     },
   ]);
 

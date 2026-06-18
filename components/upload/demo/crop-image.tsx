@@ -28,10 +28,13 @@ const App: React.FC = () => {
         reader.onload = () => resolve(reader.result as string);
       });
     }
-    const image = new Image();
-    image.src = src;
-    const imgWindow = window.open(src);
-    imgWindow?.document.write(image.outerHTML);
+    const imgWindow = window.open('', '_blank');
+    if (imgWindow) {
+      const img = imgWindow.document.createElement('img');
+      img.src = src;
+      img.style.maxWidth = '100%';
+      imgWindow.document.body.appendChild(img);
+    }
   };
 
   return (
