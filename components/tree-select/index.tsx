@@ -11,13 +11,18 @@ import { useZIndex } from '../_util/hooks/useZIndex';
 import type { SelectCommonPlacement } from '../_util/motion';
 import { getTransitionName } from '../_util/motion';
 import genPurePanel from '../_util/PurePanel';
+import {
+  getMergedAllowClear,
+  getMergedNotFoundContent,
+  getSelectLikePlacement,
+  warnSelectLikeDeprecations,
+} from '../_util/selectUtils';
 import type { InputStatus } from '../_util/statusUtils';
 import { getMergedStatus, getStatusClassNames } from '../_util/statusUtils';
 import { devUseWarning } from '../_util/warning';
 import { ConfigContext } from '../config-provider';
 import type { Variant } from '../config-provider';
 import { useComponentConfig } from '../config-provider/context';
-import DefaultRenderEmpty from '../config-provider/defaultRenderEmpty';
 import DisabledContext from '../config-provider/DisabledContext';
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls';
 import useSize from '../config-provider/hooks/useSize';
@@ -168,19 +173,7 @@ const InternalTreeSelect = <ValueType = any, OptionType extends DataNode = DataN
   if (process.env.NODE_ENV !== 'production') {
     const warning = devUseWarning('TreeSelect');
 
-    const deprecatedProps = {
-      dropdownMatchSelectWidth: 'popupMatchSelectWidth',
-      dropdownStyle: 'styles.popup.root',
-      dropdownClassName: 'classNames.popup.root',
-      popupClassName: 'classNames.popup.root',
-      dropdownRender: 'popupRender',
-      onDropdownVisibleChange: 'onOpenChange',
-      bordered: 'variant',
-    };
-
-    Object.entries(deprecatedProps).forEach(([oldProp, newProp]) => {
-      warning.deprecated(!(oldProp in props), oldProp, newProp);
-    });
+    warnSelectLikeDeprecations(warning, props, { bordered: 'variant' });
 
     warning(
       multiple !== false || !treeCheckable,
@@ -270,15 +263,10 @@ const InternalTreeSelect = <ValueType = any, OptionType extends DataNode = DataN
     componentName: 'TreeSelect',
   });
 
-  const mergedAllowClear = allowClear === true ? { clearIcon } : allowClear;
+  const mergedAllowClear = getMergedAllowClear(allowClear, clearIcon);
 
   // ===================== Empty =====================
-  let mergedNotFound: React.ReactNode;
-  if (notFoundContent !== undefined) {
-    mergedNotFound = notFoundContent;
-  } else {
-    mergedNotFound = renderEmpty?.('Select') || <DefaultRenderEmpty componentName="Select" />;
-  }
+  const mergedNotFound = getMergedNotFoundContent(notFoundContent, renderEmpty, 'Select');
 
   // ==================== Render =====================
   const selectProps = omit(restProps, [
@@ -291,12 +279,10 @@ const InternalTreeSelect = <ValueType = any, OptionType extends DataNode = DataN
   ]);
 
   // ===================== Placement =====================
-  const memoizedPlacement = React.useMemo<Placement>(() => {
-    if (placement !== undefined) {
-      return placement;
-    }
-    return direction === 'rtl' ? 'bottomRight' : 'bottomLeft';
-  }, [placement, direction]);
+  const memoizedPlacement = React.useMemo<Placement>(
+    () => getSelectLikePlacement(placement, direction),
+    [placement, direction],
+  );
 
   const mergedSize = useSize((ctx) => customizeSize ?? compactSize ?? ctx);
 

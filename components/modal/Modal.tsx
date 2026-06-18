@@ -5,9 +5,9 @@ import Dialog from 'rc-dialog';
 import { composeRef } from 'rc-util/lib/ref';
 
 import ContextIsolator from '../_util/ContextIsolator';
+import getOverlayTransitionNames from '../_util/getOverlayTransitionNames';
 import useClosable, { pickClosable } from '../_util/hooks/useClosable';
 import { useZIndex } from '../_util/hooks/useZIndex';
-import { getTransitionName } from '../_util/motion';
 import { Breakpoint } from '../_util/responsiveObserver';
 import { canUseDocElement } from '../_util/styleChecker';
 import { devUseWarning } from '../_util/warning';
@@ -182,8 +182,11 @@ const Modal: React.FC<ModalProps> = (props) => {
           }
           closeIcon={mergedCloseIcon}
           focusTriggerAfterClose={focusTriggerAfterClose}
-          transitionName={getTransitionName(rootPrefixCls, 'zoom', props.transitionName)}
-          maskTransitionName={getTransitionName(rootPrefixCls, 'fade', props.maskTransitionName)}
+          {...getOverlayTransitionNames(
+            rootPrefixCls,
+            props.transitionName,
+            props.maskTransitionName,
+          )}
           className={classNames(hashId, className, modalContext?.className)}
           style={{ ...modalContext?.style, ...style, ...responsiveWidthVars }}
           classNames={{

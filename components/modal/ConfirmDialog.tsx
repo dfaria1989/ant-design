@@ -5,8 +5,8 @@ import ExclamationCircleFilled from '@ant-design/icons/ExclamationCircleFilled';
 import InfoCircleFilled from '@ant-design/icons/InfoCircleFilled';
 import classNames from 'classnames';
 
+import getOverlayTransitionNames from '../_util/getOverlayTransitionNames';
 import { CONTAINER_MAX_OFFSET } from '../_util/hooks/useZIndex';
-import { getTransitionName } from '../_util/motion';
 import { devUseWarning } from '../_util/warning';
 import type { ThemeConfig } from '../config-provider';
 import ConfigProvider from '../config-provider';
@@ -238,8 +238,11 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = (props) => {
       }}
       title=""
       footer={null}
-      transitionName={getTransitionName(rootPrefixCls || '', 'zoom', props.transitionName)}
-      maskTransitionName={getTransitionName(rootPrefixCls || '', 'fade', props.maskTransitionName)}
+      {...getOverlayTransitionNames(
+        rootPrefixCls || '',
+        props.transitionName,
+        props.maskTransitionName,
+      )}
       mask={mask}
       maskClosable={maskClosable}
       style={style}

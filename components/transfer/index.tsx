@@ -4,13 +4,13 @@ import classNames from 'classnames';
 
 import type { PrevSelectedIndex } from '../_util/hooks/useMultipleSelect';
 import useMultipleSelect from '../_util/hooks/useMultipleSelect';
+import { getMergedNotFoundContent } from '../_util/selectUtils';
 import type { InputStatus } from '../_util/statusUtils';
 import { getMergedStatus, getStatusClassNames } from '../_util/statusUtils';
 import { groupDisabledKeysMap, groupKeysMap } from '../_util/transKeys';
 import { devUseWarning } from '../_util/warning';
 import type { ConfigConsumerProps } from '../config-provider';
 import { ConfigContext } from '../config-provider';
-import DefaultRenderEmpty from '../config-provider/defaultRenderEmpty';
 import type { FormItemStatusContextProps } from '../form/context';
 import { FormItemInputContext } from '../form/context';
 import { useLocale } from '../locale';
@@ -402,7 +402,7 @@ const Transfer = <RecordType extends TransferItem = TransferItem>(
 
   const getLocale = (transferLocale: TransferLocale) => ({
     ...transferLocale,
-    notFoundContent: renderEmpty?.('Transfer') || <DefaultRenderEmpty componentName="Transfer" />,
+    notFoundContent: getMergedNotFoundContent(undefined, renderEmpty, 'Transfer'),
     ...locale,
   });
 

@@ -11,8 +11,8 @@ import classNames from 'classnames';
 import RcImage from 'rc-image';
 import type { GroupConsumerProps } from 'rc-image/lib/PreviewGroup';
 
+import getOverlayTransitionNames from '../_util/getOverlayTransitionNames';
 import { useZIndex } from '../_util/hooks/useZIndex';
-import { getTransitionName } from '../_util/motion';
 import { ConfigContext } from '../config-provider';
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls';
 import useStyle from './style';
@@ -70,8 +70,11 @@ const InternalPreviewGroup: React.FC<GroupConsumerProps> = ({
 
     return {
       ..._preview,
-      transitionName: getTransitionName(rootPrefixCls, 'zoom', _preview.transitionName),
-      maskTransitionName: getTransitionName(rootPrefixCls, 'fade', _preview.maskTransitionName),
+      ...getOverlayTransitionNames(
+        rootPrefixCls,
+        _preview.transitionName,
+        _preview.maskTransitionName,
+      ),
       rootClassName: mergedRootClassName,
       zIndex,
     };

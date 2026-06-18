@@ -11,13 +11,18 @@ import { useZIndex } from '../_util/hooks/useZIndex';
 import type { SelectCommonPlacement } from '../_util/motion';
 import { getTransitionName } from '../_util/motion';
 import genPurePanel from '../_util/PurePanel';
+import {
+  getMergedAllowClear,
+  getMergedNotFoundContent,
+  getSelectLikePlacement,
+  warnSelectLikeDeprecations,
+} from '../_util/selectUtils';
 import type { InputStatus } from '../_util/statusUtils';
 import { getMergedStatus, getStatusClassNames } from '../_util/statusUtils';
 import { devUseWarning } from '../_util/warning';
 import { ConfigContext } from '../config-provider';
 import type { Variant } from '../config-provider';
 import { useComponentConfig } from '../config-provider/context';
-import DefaultRenderEmpty from '../config-provider/defaultRenderEmpty';
 import DisabledContext from '../config-provider/DisabledContext';
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls';
 import useSize from '../config-provider/hooks/useSize';
@@ -220,12 +225,10 @@ const InternalSelect = <
 
   // ===================== Empty =====================
   let mergedNotFound: React.ReactNode;
-  if (notFoundContent !== undefined) {
-    mergedNotFound = notFoundContent;
-  } else if (mode === 'combobox') {
-    mergedNotFound = null;
+  if (mode === 'combobox') {
+    mergedNotFound = notFoundContent ?? null;
   } else {
-    mergedNotFound = renderEmpty?.('Select') || <DefaultRenderEmpty componentName="Select" />;
+    mergedNotFound = getMergedNotFoundContent(notFoundContent, renderEmpty, 'Select');
   }
 
   // ===================== Icons =====================
@@ -239,7 +242,7 @@ const InternalSelect = <
     componentName: 'Select',
   });
 
-  const mergedAllowClear = allowClear === true ? { clearIcon } : allowClear;
+  const mergedAllowClear = getMergedAllowClear(allowClear, clearIcon);
 
   const selectProps = omit(rest, ['suffixIcon', 'itemIcon' as any]);
 
@@ -286,30 +289,16 @@ const InternalSelect = <
   );
 
   // ===================== Placement =====================
-  const memoPlacement = React.useMemo<SelectCommonPlacement>(() => {
-    if (placement !== undefined) {
-      return placement;
-    }
-    return direction === 'rtl' ? 'bottomRight' : 'bottomLeft';
-  }, [placement, direction]);
+  const memoPlacement = React.useMemo<SelectCommonPlacement>(
+    () => getSelectLikePlacement(placement, direction),
+    [placement, direction],
+  );
 
   // ====================== Warning ======================
   if (process.env.NODE_ENV !== 'production') {
     const warning = devUseWarning('Select');
 
-    const deprecatedProps = {
-      dropdownMatchSelectWidth: 'popupMatchSelectWidth',
-      dropdownStyle: 'styles.popup.root',
-      dropdownClassName: 'classNames.popup.root',
-      popupClassName: 'classNames.popup.root',
-      dropdownRender: 'popupRender',
-      onDropdownVisibleChange: 'onOpenChange',
-      bordered: 'variant',
-    };
-
-    Object.entries(deprecatedProps).forEach(([oldProp, newProp]) => {
-      warning.deprecated(!(oldProp in props), oldProp, newProp);
-    });
+    warnSelectLikeDeprecations(warning, props, { bordered: 'variant' });
 
     warning(
       !('showArrow' in props),
