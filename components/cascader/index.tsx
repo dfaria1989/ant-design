@@ -15,13 +15,18 @@ import { useZIndex } from '../_util/hooks/useZIndex';
 import type { SelectCommonPlacement } from '../_util/motion';
 import { getTransitionName } from '../_util/motion';
 import genPurePanel from '../_util/PurePanel';
+import {
+  getMergedAllowClear,
+  getMergedNotFoundContent,
+  getSelectLikePlacement,
+  warnSelectLikeDeprecations,
+} from '../_util/selectUtils';
 import type { InputStatus } from '../_util/statusUtils';
 import { getMergedStatus, getStatusClassNames } from '../_util/statusUtils';
 import { devUseWarning } from '../_util/warning';
 import { ConfigContext } from '../config-provider';
 import type { Variant } from '../config-provider';
 import { useComponentConfig } from '../config-provider/context';
-import DefaultRenderEmpty from '../config-provider/defaultRenderEmpty';
 import DisabledContext from '../config-provider/DisabledContext';
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls';
 import useSize from '../config-provider/hooks/useSize';
@@ -233,18 +238,9 @@ const Cascader = React.forwardRef<CascaderRef, CascaderProps<any>>((props, ref) 
   if (process.env.NODE_ENV !== 'production') {
     const warning = devUseWarning('Cascader');
 
-    // v5 deprecated dropdown api
-    const deprecatedProps = {
-      dropdownClassName: 'classNames.popup.root',
-      dropdownStyle: 'styles.popup.root',
-      dropdownRender: 'popupRender',
+    warnSelectLikeDeprecations(warning, props, {
       dropdownMenuColumnStyle: 'popupMenuColumnStyle',
-      onDropdownVisibleChange: 'onOpenChange',
       bordered: 'variant',
-    };
-
-    Object.entries(deprecatedProps).forEach(([oldProp, newProp]) => {
-      warning.deprecated(!(oldProp in props), oldProp, newProp);
     });
 
     warning(
@@ -273,8 +269,10 @@ const Cascader = React.forwardRef<CascaderRef, CascaderProps<any>>((props, ref) 
   const [variant, enableVariantCls] = useVariant('cascader', customVariant, bordered);
 
   // =================== No Found ====================
-  const mergedNotFoundContent = notFoundContent || renderEmpty?.('Cascader') || (
-    <DefaultRenderEmpty componentName="Cascader" />
+  const mergedNotFoundContent = getMergedNotFoundContent(
+    notFoundContent || undefined,
+    renderEmpty,
+    'Cascader',
   );
 
   // =================== Dropdown ====================
@@ -345,14 +343,12 @@ const Cascader = React.forwardRef<CascaderRef, CascaderProps<any>>((props, ref) 
   });
 
   // ===================== Placement =====================
-  const memoPlacement = React.useMemo<Placement>(() => {
-    if (placement !== undefined) {
-      return placement;
-    }
-    return isRtl ? 'bottomRight' : 'bottomLeft';
-  }, [placement, isRtl]);
+  const memoPlacement = React.useMemo<Placement>(
+    () => getSelectLikePlacement(placement, mergedDirection),
+    [placement, mergedDirection],
+  );
 
-  const mergedAllowClear = allowClear === true ? { clearIcon } : allowClear;
+  const mergedAllowClear = getMergedAllowClear(allowClear, clearIcon);
 
   // ============================ zIndex ============================
   const [zIndex] = useZIndex('SelectLike', mergedPopupStyle?.zIndex as number);

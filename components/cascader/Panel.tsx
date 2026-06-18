@@ -5,7 +5,7 @@ import { Panel } from 'rc-cascader';
 import type { PickType } from 'rc-cascader/lib/Panel';
 
 import type { CascaderProps, DefaultOptionType } from '.';
-import DefaultRenderEmpty from '../config-provider/defaultRenderEmpty';
+import { getMergedNotFoundContent } from '../_util/selectUtils';
 import DisabledContext from '../config-provider/DisabledContext';
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls';
 import useBase from './hooks/useBase';
@@ -62,8 +62,10 @@ function CascaderPanel<
   const [mergedExpandIcon, loadingIcon] = useColumnIcons(prefixCls, isRtl, expandIcon);
 
   // ===================== Empty =====================
-  const mergedNotFoundContent = notFoundContent || renderEmpty?.('Cascader') || (
-    <DefaultRenderEmpty componentName="Cascader" />
+  const mergedNotFoundContent = getMergedNotFoundContent(
+    notFoundContent || undefined,
+    renderEmpty,
+    'Cascader',
   );
 
   // =================== Multiple ====================

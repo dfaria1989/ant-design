@@ -4,8 +4,8 @@ import classNames from 'classnames';
 import RcImage from 'rc-image';
 import type { ImagePreviewType, ImageProps as RcImageProps } from 'rc-image';
 
+import getOverlayTransitionNames from '../_util/getOverlayTransitionNames';
 import { useZIndex } from '../_util/hooks/useZIndex';
-import { getTransitionName } from '../_util/motion';
 import { devUseWarning } from '../_util/warning';
 import { useComponentConfig } from '../config-provider/context';
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls';
@@ -101,8 +101,11 @@ const Image: CompositionImage<ImageProps> = (props) => {
       destroyOnClose: destroyOnHidden ?? destroyOnClose,
       rootClassName: classNames(mergedRootClassName, rootClassName),
       getContainer: getContainer ?? getContextPopupContainer,
-      transitionName: getTransitionName(rootPrefixCls, 'zoom', _preview.transitionName),
-      maskTransitionName: getTransitionName(rootPrefixCls, 'fade', _preview.maskTransitionName),
+      ...getOverlayTransitionNames(
+        rootPrefixCls,
+        _preview.transitionName,
+        _preview.maskTransitionName,
+      ),
       zIndex,
       closeIcon: closeIcon ?? contextPreview?.closeIcon,
     };

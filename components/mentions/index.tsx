@@ -10,13 +10,13 @@ import { composeRef } from 'rc-util/lib/ref';
 
 import getAllowClear from '../_util/getAllowClear';
 import genPurePanel from '../_util/PurePanel';
+import { getMergedNotFoundContent } from '../_util/selectUtils';
 import type { InputStatus } from '../_util/statusUtils';
 import { getMergedStatus, getStatusClassNames } from '../_util/statusUtils';
 import toList from '../_util/toList';
 import { devUseWarning } from '../_util/warning';
 import { ConfigContext } from '../config-provider';
 import type { Variant } from '../config-provider';
-import DefaultRenderEmpty from '../config-provider/defaultRenderEmpty';
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls';
 import { FormItemInputContext } from '../form/context';
 import useVariant from '../form/hooks/useVariants';
@@ -123,12 +123,10 @@ const InternalMentions = React.forwardRef<MentionsRef, MentionProps>((props, ref
     setFocused(false);
   };
 
-  const notFoundContentEle = React.useMemo<React.ReactNode>(() => {
-    if (notFoundContent !== undefined) {
-      return notFoundContent;
-    }
-    return renderEmpty?.('Select') || <DefaultRenderEmpty componentName="Select" />;
-  }, [notFoundContent, renderEmpty]);
+  const notFoundContentEle = React.useMemo<React.ReactNode>(
+    () => getMergedNotFoundContent(notFoundContent, renderEmpty, 'Select'),
+    [notFoundContent, renderEmpty],
+  );
 
   const mentionOptions = React.useMemo<React.ReactNode>(() => {
     if (loading) {

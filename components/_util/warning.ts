@@ -36,7 +36,7 @@ type BaseTypeWarning = (
   message?: string,
 ) => void;
 
-type TypeWarning = BaseTypeWarning & {
+export type TypeWarning = BaseTypeWarning & {
   deprecated: (valid: boolean, oldProp: string, newProp: string, message?: string) => void;
 };
 
