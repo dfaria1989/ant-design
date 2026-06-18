@@ -32,6 +32,9 @@ const fetchData = (value: string, callback: (data: { value: string; text: string
           const data = result.map((item: any) => ({ value: item[0], text: item[0] }));
           callback(data);
         }
+      })
+      .catch(() => {
+        // Fetch may fail due to network issues
       });
   };
   if (value) {

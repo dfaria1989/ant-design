@@ -135,8 +135,16 @@ const ListItem = React.forwardRef<HTMLDivElement, ListItemProps>(
       `${prefixCls}-list-item`,
       `${prefixCls}-list-item-${mergedStatus}`,
     );
-    const linkProps =
-      typeof file.linkProps === 'string' ? JSON.parse(file.linkProps) : file.linkProps;
+    let linkProps: Record<string, string> | undefined;
+    if (typeof file.linkProps === 'string') {
+      try {
+        linkProps = JSON.parse(file.linkProps);
+      } catch {
+        linkProps = undefined;
+      }
+    } else {
+      linkProps = file.linkProps;
+    }
 
     const removeIcon = (
       typeof showRemoveIcon === 'function'

@@ -28,15 +28,19 @@ function DebounceSelect<
       setOptions([]);
       setFetching(true);
 
-      fetchOptions(value).then((newOptions) => {
-        if (fetchId !== fetchRef.current) {
-          // for fetch callback order
-          return;
-        }
+      fetchOptions(value)
+        .then((newOptions) => {
+          if (fetchId !== fetchRef.current) {
+            // for fetch callback order
+            return;
+          }
 
-        setOptions(newOptions);
-        setFetching(false);
-      });
+          setOptions(newOptions);
+          setFetching(false);
+        })
+        .catch(() => {
+          setFetching(false);
+        });
     };
 
     return debounce(loadOptions, debounceTimeout);

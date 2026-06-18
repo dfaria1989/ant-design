@@ -110,6 +110,11 @@ export function previewImage(file: File | Blob): Promise<string> {
       window.URL.revokeObjectURL(img.src);
       resolve(dataURL);
     };
+    img.onerror = () => {
+      document.body.removeChild(canvas);
+      window.URL.revokeObjectURL(img.src);
+      resolve('');
+    };
     img.crossOrigin = 'anonymous';
     if (file.type.startsWith('image/svg+xml')) {
       const reader = new FileReader();
@@ -118,6 +123,10 @@ export function previewImage(file: File | Blob): Promise<string> {
           img.src = reader.result;
         }
       };
+      reader.onerror = () => {
+        document.body.removeChild(canvas);
+        resolve('');
+      };
       reader.readAsDataURL(file);
     } else if (file.type.startsWith('image/gif')) {
       const reader = new FileReader();
@@ -125,6 +134,10 @@ export function previewImage(file: File | Blob): Promise<string> {
         if (reader.result) {
           resolve(reader.result as string);
         }
+      };
+      reader.onerror = () => {
+        document.body.removeChild(canvas);
+        resolve('');
       };
       reader.readAsDataURL(file);
     } else {

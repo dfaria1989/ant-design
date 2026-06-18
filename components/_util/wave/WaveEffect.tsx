@@ -126,10 +126,16 @@ const WaveEffect = (props: WaveEffectProps) => {
       motionDeadline={5000}
       onAppearEnd={(_, event) => {
         if (event.deadline || (event as TransitionEvent).propertyName === 'opacity') {
-          const holder = divRef.current?.parentElement!;
-          unmountRef.current?.().then(() => {
-            holder?.remove();
-          });
+          const holder = divRef.current?.parentElement;
+          unmountRef
+            .current?.()
+            .then(() => {
+              holder?.remove();
+            })
+            .catch(() => {
+              // Unmount may fail if component is already removed
+              holder?.remove();
+            });
         }
         return false;
       }}
