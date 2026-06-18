@@ -304,27 +304,33 @@ const InternalUpload: React.ForwardRefRenderFunction<UploadRef, UploadProps> = (
 
   const handleRemove = (file: UploadFile) => {
     let currentFile: UploadFile;
-    Promise.resolve(typeof onRemove === 'function' ? onRemove(file) : onRemove).then((ret) => {
-      // Prevent removing file
-      if (ret === false) {
-        return;
-      }
+    Promise.resolve(typeof onRemove === 'function' ? onRemove(file) : onRemove)
+      .then((ret) => {
+        // Prevent removing file
+        if (ret === false) {
+          return;
+        }
 
-      const removedFileList = removeFileItem(file, mergedFileList);
+        const removedFileList = removeFileItem(file, mergedFileList);
 
-      if (removedFileList) {
-        currentFile = { ...file, status: 'removed' };
-        mergedFileList?.forEach((item) => {
-          const matchKey = currentFile.uid !== undefined ? 'uid' : 'name';
-          if (item[matchKey] === currentFile[matchKey] && !Object.isFrozen(item)) {
-            item.status = 'removed';
-          }
-        });
-        upload.current?.abort(currentFile as RcFile);
+        if (removedFileList) {
+          currentFile = { ...file, status: 'removed' };
+          mergedFileList?.forEach((item) => {
+            const matchKey = currentFile.uid !== undefined ? 'uid' : 'name';
+            if (item[matchKey] === currentFile[matchKey] && !Object.isFrozen(item)) {
+              item.status = 'removed';
+            }
+          });
+          upload.current?.abort(currentFile as RcFile);
 
-        onInternalChange(currentFile, removedFileList);
-      }
-    });
+          onInternalChange(currentFile, removedFileList);
+        }
+      })
+      .catch((error: Error) => {
+        if (process.env.NODE_ENV !== 'production') {
+          console.error('Upload: error when removing file', error);
+        }
+      });
   };
 
   const onFileDrop = (e: React.DragEvent<HTMLDivElement>) => {

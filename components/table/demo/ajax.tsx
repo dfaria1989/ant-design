@@ -113,6 +113,9 @@ const App: React.FC = () => {
             // total: data.totalCount,
           },
         });
+      })
+      .catch(() => {
+        setLoading(false);
       });
   };
 
